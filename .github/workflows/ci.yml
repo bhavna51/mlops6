@@ -1,0 +1,31 @@
+name: ML CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+
+    - name: Test Flask app
+      run: |
+        nohup python app.py &
+        sleep 5
+        curl -f http://127.0.0.1:5000
+
+    - name: Build Docker image
+      run: docker build -t ml-app .
